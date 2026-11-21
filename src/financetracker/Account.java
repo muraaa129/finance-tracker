@@ -13,6 +13,16 @@ public class Account {
         operations = new ArrayList<>();
     }
 
-    public String getName() { return name; }
-    public double getBalance() { return balance; }
+    // addIncome();
+    // addExpense();
+
+    // getOperations();
+
+    public String getName() { 
+        return name; 
+    }
+
+    public double getBalance() {
+        return balance; 
+    }
 }
