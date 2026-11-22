@@ -33,8 +33,10 @@ public abstract class Operation {
         return note;
     }
 
+    @Override
     public String toString() {
-        return date + " | " + amount + " | " + (note.isEmpty() ? "" : " | " + note);
+        String notePart = (note == null || note.isBlank()) ? "" : " | " + note;
+        return date + " | " + amount + " | " + notePart;
     }
 }
 
@@ -54,8 +56,9 @@ class Expense extends Operation {
         return category;
     }
 
+    @Override
     public String toString() {
-        return "Expense [" + category.getTitle() + "]" + super.toString();
+        return "Expense [" + category.getTitle() + "] " + super.toString();
     }
 }
 
@@ -68,7 +71,7 @@ class Income extends Operation {
         this(amount, LocalDate.now(), note);
     }
 
-
+    @Override
     public String toString() {
         return "Income " + super.toString();
     }
