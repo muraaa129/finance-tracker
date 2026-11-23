@@ -5,9 +5,11 @@ import java.util.Objects;
 import java.math.BigDecimal;
 
 public abstract class Operation {
-    private final BigDecimal amount;
-    private final LocalDate date;
-    private final String note;
+    private BigDecimal amount;
+    private LocalDate date;
+    private String note;
+    private int id;
+    private static int counter = 1;
 
     public Operation(BigDecimal amount, LocalDate date, String note) {
         Objects.requireNonNull(amount, "Amount must not be NULL");
@@ -17,31 +19,42 @@ public abstract class Operation {
         this.amount = amount;
         this.date = Objects.requireNonNull(date, "Date must not be NULL");
         this.note = note;
+        id = counter++;
     }
 
     public Operation(BigDecimal amount, String note) {
         this(amount, LocalDate.now(), note);
     }
 
-    public BigDecimal getAmount() {
-        return amount;
+    public BigDecimal getAmount() { return amount; }
+    public LocalDate getDate() { return date; }
+    public String getNote() { return note; }
+    public int getId() { return id; }
+
+    public void setAmount(BigDecimal amount) {
+        Objects.requireNonNull(amount, "Amount must not be NULL");
+        if(amount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Amount must be positive");
+        }
+        this.amount = amount;
     }
-    public LocalDate getDate() {
-        return date;
+    public void setDate(LocalDate date) { 
+        this.date = Objects.requireNonNull(date, "Date must not be NULL");
+
     }
-    public String getNote() {
-        return note;
+    public void setNote(String note) { 
+        this.note = note; 
     }
 
     @Override
     public String toString() {
         String notePart = (note == null || note.isBlank()) ? "" : " | " + note;
-        return date + " | " + amount + " | " + notePart;
+        return "#" + id + " | " + date + " | " + amount + notePart;
     }
 }
 
 class Expense extends Operation {
-    private final Category category;
+    private Category category;
 
     public Expense(BigDecimal amount, LocalDate date, String note, Category category) {
         super(amount, date, note);
@@ -52,8 +65,9 @@ class Expense extends Operation {
         this(amount, LocalDate.now(), note, category);
     }
 
-    public Category getCategory() {
-        return category;
+    public Category getCategory() { return category; }
+    public void setCategory(Category category) { 
+        this.category = Objects.requireNonNull(category, "Category must not be NULL"); 
     }
 
     @Override
