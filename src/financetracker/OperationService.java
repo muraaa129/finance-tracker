@@ -21,4 +21,32 @@ public class OperationService {
         account.addExpense(expense);
     }
 
+    public void editIncome(int id, BigDecimal newAmount, LocalDate newDate, String newNote) {
+        Objects.requireNonNull(newAmount, "Amount must not be NULL");
+        if (newAmount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Amount must be positive");
+        }
+        Objects.requireNonNull(newDate, "Date must not be NULL");
+        Operation operation = account.findOperationById(id);
+        if (!(operation instanceof Income income)) {
+            throw new IllegalArgumentException("Operation is not an Income");
+        }
+
+        account.editIncome(income, newAmount, newDate, newNote);
+    }
+
+    public void editExpense(int id, BigDecimal newAmount, LocalDate newDate, String newNote, Category newCategory) {
+        Objects.requireNonNull(newAmount, "Amount must not be NULL");
+        if (newAmount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Amount must be positive");
+        }
+        Objects.requireNonNull(newDate, "Date must not be NULL");
+        Objects.requireNonNull(newCategory, "Category must not be NULL");
+        Operation operation = account.findOperationById(id);
+        if (!(operation instanceof Expense expense)) {
+            throw new IllegalArgumentException("Operation is not an Expense");
+        }
+
+        account.editExpense(expense, newAmount, newDate, newNote, newCategory);
+    }
 }

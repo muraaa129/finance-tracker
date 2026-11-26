@@ -1,6 +1,7 @@
 package financetracker;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -33,6 +34,66 @@ public class Account {
         } else {
             throw new IllegalArgumentException("Insufficient balance");
         }
+    }
+
+    public void editIncome(Income income, BigDecimal newAmount, LocalDate newDate, String newNote) {
+        Objects.requireNonNull(income, "Income must not be NULL");
+        Objects.requireNonNull(newAmount, "Amount must not be NULL");
+        if (newAmount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Amount must be positive");
+        }
+        Objects.requireNonNull(newDate, "Date must not be NULL");
+        if (!operations.contains(income)) {
+            throw new IllegalArgumentException("Income does not belong to this account");
+        }
+
+        BigDecimal oldAmount = income.getAmount();
+        BigDecimal difference = newAmount.subtract(oldAmount);
+        BigDecimal newBalance = balance.add(difference);
+
+        if (newBalance.compareTo(BigDecimal.ZERO) < 0) {
+            throw new IllegalArgumentException("Insufficient balance");
+        }
+
+        balance = newBalance;
+        income.setAmount(newAmount);
+        income.setDate(newDate);
+        income.setNote(newNote);
+    }
+
+    public void editExpense(Expense expense, BigDecimal newAmount, LocalDate newDate, String newNote, Category newCategory) {
+        Objects.requireNonNull(expense, "Expense must not be NULL");
+        Objects.requireNonNull(newAmount, "Amount must not be NULL");
+        if (newAmount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Amount must be positive");
+        }
+        Objects.requireNonNull(newDate, "Date must not be NULL");
+        Objects.requireNonNull(newCategory, "Category must not be NULL");
+        if (!operations.contains(expense)) {
+            throw new IllegalArgumentException("Expense does not belong to this account");
+        }
+
+        BigDecimal oldAmount = expense.getAmount();
+        BigDecimal difference = newAmount.subtract(oldAmount);
+        BigDecimal newBalance = balance.subtract(difference);
+
+        if (newBalance.compareTo(BigDecimal.ZERO) < 0) {
+            throw new IllegalArgumentException("Insufficient balance");
+        }
+
+        balance = newBalance;
+        expense.setAmount(newAmount);
+        expense.setDate(newDate);
+        expense.setNote(newNote);
+        expense.setCategory(newCategory);
+    }
+
+    public Operation findOperationById(int id) {
+        for(Operation operation: operations) {
+            if(operation.getId() == id)
+                return operation;
+        }
+        throw new IllegalArgumentException("Operation with such ID does not exist");
     }
 
     public List<Operation> getOperations() {

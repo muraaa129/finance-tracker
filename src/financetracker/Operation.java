@@ -8,7 +8,7 @@ public abstract class Operation {
     private BigDecimal amount;
     private LocalDate date;
     private String note;
-    private int id;
+    private final int id;
     private static int counter = 1;
 
     public Operation(BigDecimal amount, LocalDate date, String note) {
@@ -19,7 +19,7 @@ public abstract class Operation {
         this.amount = amount;
         this.date = Objects.requireNonNull(date, "Date must not be NULL");
         this.note = note;
-        id = counter++;
+        this.id = counter++;
     }
 
     public Operation(BigDecimal amount, String note) {
