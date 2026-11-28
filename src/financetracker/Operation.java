@@ -5,31 +5,42 @@ import java.util.Objects;
 import java.math.BigDecimal;
 
 public abstract class Operation {
+    private Integer id;
     private BigDecimal amount;
     private LocalDate date;
     private String note;
-    private final int id;
-    private static int counter = 1;
 
     public Operation(BigDecimal amount, LocalDate date, String note) {
-        Objects.requireNonNull(amount, "Amount must not be NULL");
-        if(amount.compareTo(BigDecimal.ZERO) <= 0) {
+        this.id = null;
+        
+        this.amount = Objects.requireNonNull(amount, "Amount must not be NULL");
+        if (this.amount.compareTo(BigDecimal.ZERO) <= 0) {
             throw new IllegalArgumentException("Amount must be positive");
         }
-        this.amount = amount;
+
         this.date = Objects.requireNonNull(date, "Date must not be NULL");
         this.note = note;
-        this.id = counter++;
     }
 
-    public Operation(BigDecimal amount, String note) {
-        this(amount, LocalDate.now(), note);
+    public Operation(int id, BigDecimal amount, LocalDate date, String note) {
+        if (id <= 0) {
+            throw new IllegalArgumentException("ID must be positive");
+        }
+        this.id = id;
+
+        this.amount = Objects.requireNonNull(amount, "Amount must not be NULL");
+        if (this.amount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Amount must be positive");
+        }
+
+        this.date = Objects.requireNonNull(date, "Date must not be null");
+        this.note = note;
     }
 
     public BigDecimal getAmount() { return amount; }
     public LocalDate getDate() { return date; }
     public String getNote() { return note; }
-    public int getId() { return id; }
+    public Integer getId() { return id; }
 
     public void setAmount(BigDecimal amount) {
         Objects.requireNonNull(amount, "Amount must not be NULL");
@@ -44,6 +55,16 @@ public abstract class Operation {
     }
     public void setNote(String note) { 
         this.note = note; 
+    }
+
+    void assignId(int id) {
+        if (id <= 0) {
+            throw new IllegalArgumentException("ID must be positive");
+        }
+        if (this.id != null) {
+            throw new IllegalStateException("ID is already assigned");
+        }
+        this.id = id;
     }
 
     @Override
@@ -61,8 +82,9 @@ class Expense extends Operation {
         this.category = Objects.requireNonNull(category, "Category must not be NULL");
     }
 
-    public Expense(BigDecimal amount, String note, Category category) {
-        this(amount, LocalDate.now(), note, category);
+    public Expense(int id, BigDecimal amount, LocalDate date, String note, Category category) {
+        super(id, amount, date, note);
+        this.category = Objects.requireNonNull(category, "Category must not be NULL");
     }
 
     public Category getCategory() { return category; }
@@ -81,8 +103,8 @@ class Income extends Operation {
         super(amount, date, note);
     }
 
-    public Income(BigDecimal amount, String note) {
-        this(amount, LocalDate.now(), note);
+    public Income(int id, BigDecimal amount, LocalDate date, String note) {
+        super(id, amount, date, note);
     }
 
     @Override

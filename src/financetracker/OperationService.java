@@ -27,11 +27,11 @@ public class OperationService {
             throw new IllegalArgumentException("Amount must be positive");
         }
         Objects.requireNonNull(newDate, "Date must not be NULL");
+
         Operation operation = account.findOperationById(id);
         if (!(operation instanceof Income income)) {
             throw new IllegalArgumentException("Operation is not an Income");
         }
-
         account.editIncome(income, newAmount, newDate, newNote);
     }
 
@@ -42,11 +42,11 @@ public class OperationService {
         }
         Objects.requireNonNull(newDate, "Date must not be NULL");
         Objects.requireNonNull(newCategory, "Category must not be NULL");
+        
         Operation operation = account.findOperationById(id);
         if (!(operation instanceof Expense expense)) {
             throw new IllegalArgumentException("Operation is not an Expense");
         }
-
         account.editExpense(expense, newAmount, newDate, newNote, newCategory);
     }
 }
