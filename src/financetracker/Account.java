@@ -88,6 +88,81 @@ public class Account {
         expense.setCategory(newCategory);
     }
 
+    public void validateIncomeEdit(Income income, BigDecimal newAmount) {
+        Objects.requireNonNull(income, "Income must not be NULL");
+        Objects.requireNonNull(newAmount, "Amount must not be NULL");
+
+        if (newAmount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Amount must be positive");
+        }
+
+        if (!operations.contains(income)) {
+            throw new IllegalArgumentException("Income does not belong to this account");
+        }
+
+        BigDecimal difference = newAmount.subtract(income.getAmount());
+        BigDecimal newBalance = balance.add(difference);
+
+        if (newBalance.compareTo(BigDecimal.ZERO) < 0) {
+            throw new IllegalArgumentException("Insufficient balance");
+        }
+    }
+
+    public void validateExpenseEdit(Expense expense, BigDecimal newAmount) {
+        Objects.requireNonNull(expense, "Expense must not be NULL");
+        Objects.requireNonNull(newAmount, "Amount must not be NULL");
+
+        if (newAmount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Amount must be positive");
+        }
+
+        if (!operations.contains(expense)) {
+            throw new IllegalArgumentException("Expense does not belong to this account");
+        }
+
+        BigDecimal difference = newAmount.subtract(expense.getAmount());
+        BigDecimal newBalance = balance.subtract(difference);
+
+        if (newBalance.compareTo(BigDecimal.ZERO) < 0) {
+            throw new IllegalArgumentException("Insufficient balance");
+        }
+    }
+
+    public void validateAddExpense(Expense expense) {
+        Objects.requireNonNull(expense, "Expense must not be NULL");
+
+        if (balance.compareTo(expense.getAmount()) < 0) {
+            throw new IllegalArgumentException("Insufficient balance");
+        }
+    }
+
+    public void loadOperations(List<Operation> loadedOperations) {
+        Objects.requireNonNull(loadedOperations, "Operations must not be NULL");
+
+        if (!operations.isEmpty()) {
+            throw new IllegalStateException("Account already contains operations");
+        }
+
+        BigDecimal loadedBalance = BigDecimal.ZERO;
+
+        for (Operation operation : loadedOperations) {
+            Objects.requireNonNull(operation, "Operation must not be NULL");
+
+            if (operation instanceof Income) {
+                loadedBalance = loadedBalance.add(operation.getAmount());
+            } 
+            else if (operation instanceof Expense) {
+                loadedBalance = loadedBalance.subtract(operation.getAmount());
+            }
+            else {
+                throw new IllegalArgumentException("Unknown operation type");
+            }
+        }
+
+        operations.addAll(loadedOperations);
+        balance = loadedBalance;
+    }
+
     public Operation findOperationById(int id) {
         for(Operation operation: operations) {
             if(operation.getId() == id)
