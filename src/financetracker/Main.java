@@ -1,46 +1,54 @@
-
 package financetracker;
+
+import java.time.YearMonth;
+import java.util.List;
 
 public class Main {
     public static void main(String[] args) {
+        DatabaseManager dbManager = new DatabaseManager();
+        dbManager.initialize();
 
-        // 1. Initialize database
-        DatabaseManager databaseManager = new DatabaseManager();
-        databaseManager.initialize();
+        int mainAccountId = dbManager.getAccountId("Main Account");
+        int depositAccountId = dbManager.getAccountId("Deposit Account");
 
-        // 2. Get account IDs from database
-        int mainAccountId = databaseManager.getAccountId("Main Account");
-        int depositAccountId = databaseManager.getAccountId("Deposit Account");
-
-        // 3. Create Account objects
         Account mainAccount = new Account("Main Account");
         Account depositAccount = new Account("Deposit Account");
 
-        // 4. Load operations from database
-        mainAccount.loadOperations(
-            databaseManager.getAllOperationsForAccount(mainAccountId)
-        );
+        mainAccount.loadOperations(dbManager.getAllOperationsForAccount(mainAccountId));
+        depositAccount.loadOperations(dbManager.getAllOperationsForAccount(depositAccountId));
 
-        depositAccount.loadOperations(
-            databaseManager.getAllOperationsForAccount(depositAccountId)
-        );
+        OperationService mainService = new OperationService(mainAccount, dbManager, mainAccountId);
+        OperationService depositService = new OperationService(depositAccount, dbManager, depositAccountId);
 
-        // 5. Create OperationService objects
-        OperationService mainAccountService =
-            new OperationService(mainAccount, databaseManager, mainAccountId);
+        YearMonth november = YearMonth.of(2026, 11);
 
-        OperationService depositAccountService =
-            new OperationService(depositAccount, databaseManager, depositAccountId);
+        // 1. Все операции двух аккаунтов
+        System.out.println("=== 1. ВСЕ ОПЕРАЦИИ ДО УДАЛЕНИЯ НОЯБРЯ ===");
+        printOperations("Main Account — все операции", mainAccount, mainAccount.getOperations());
+        printOperations("Deposit Account — все операции", depositAccount, depositAccount.getOperations());
 
-        
+        // 2. Операции за ноябрь двух аккаунтов
+        System.out.println("\n=== 2. ОПЕРАЦИИ ЗА " + november + " ===");
+        printOperations("Main Account — " + november, mainAccount, mainAccount.getOperationsForMonth(november));
+        printOperations("Deposit Account — " + november, depositAccount, depositAccount.getOperationsForMonth(november));
 
-        // 6. Display account information
-        System.out.println("=== Main Account ===");
-        System.out.println("Balance: " + mainAccount.getBalance());
-        System.out.println("Operations: " + mainAccount.getOperations().size());
+        // 3. Удаление ноября (БД + список аккаунта)
+        System.out.println("\n=== 3. УДАЛЯЕМ АРХИВ ЗА " + november + " ===");
+        mainService.deleteArchiveMonth(november);
+        depositService.deleteArchiveMonth(november);
 
-        System.out.println("\n=== Deposit Account ===");
-        System.out.println("Balance: " + depositAccount.getBalance());
-        System.out.println("Operations: " + depositAccount.getOperations().size());
+        // 4. Снова все операции двух аккаунтов
+        System.out.println("\n=== 4. ВСЕ ОПЕРАЦИИ ПОСЛЕ УДАЛЕНИЯ НОЯБРЯ ===");
+        printOperations("Main Account — все операции", mainAccount, mainAccount.getOperations());
+        printOperations("Deposit Account — все операции", depositAccount, depositAccount.getOperations());
+    }
+
+    private static void printOperations(String title, Account account, List<Operation> operations) {
+        System.out.println("\n--- " + title + " ---");
+        System.out.println("Баланс (в памяти): " + account.getBalance());
+        System.out.println("Количество операций: " + operations.size());
+        for (Operation op : operations) {
+            System.out.println("  " + op);
+        }
     }
 }

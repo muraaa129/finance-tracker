@@ -1,6 +1,8 @@
 package financetracker;
 
 import java.time.LocalDate;
+import java.time.Year;
+import java.time.YearMonth;
 import java.util.Objects;
 import java.math.BigDecimal;
 
@@ -80,5 +82,26 @@ public class OperationService {
         }
 
         account.editExpense(expense, newAmount, newDate, newNote, newCategory);
+    }
+
+    public void deleteOperation(int id) {
+        account.findOperationById(id);
+
+        boolean deleted = databaseManager.deleteOperation(accountId, id);
+        
+        if(!deleted) {
+            throw new IllegalArgumentException("Failed to delete operation from database");
+        }
+
+        account.removeOperation(id);
+    }
+
+    public void deleteArchiveMonth(YearMonth month) {
+        Objects.requireNonNull(month, "Month must not be NULL");
+
+        // delete from db
+        databaseManager.deleteOperationsForMonth(accountId, month);
+        // delete from account (list<>)
+        account.removeOperationsForMonth(month);
     }
 }

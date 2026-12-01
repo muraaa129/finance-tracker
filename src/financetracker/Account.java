@@ -2,6 +2,7 @@ package financetracker;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -13,7 +14,7 @@ public class Account {
 
     public Account (String name) {
         if(name == null || name.isBlank()) {
-            throw new IllegalArgumentException("Name must not be NULL");
+            throw new IllegalArgumentException("Account name must not be NULL");
         }
         this.name = name;
         balance = BigDecimal.ZERO;
@@ -163,6 +164,20 @@ public class Account {
         balance = loadedBalance;
     }
 
+    public void removeOperation(int id) {
+        Operation operation = findOperationById(id);
+
+        if (operation instanceof Income) {
+            balance = balance.subtract(operation.getAmount());
+        } else if(operation instanceof Expense) {
+            balance = balance.add(operation.getAmount());
+        } else {
+            throw new IllegalArgumentException("Unknown operation type");
+        }
+
+        operations.remove(operation);
+    }
+
     public Operation findOperationById(int id) {
         for(Operation operation: operations) {
             if(operation.getId() == id)
@@ -173,6 +188,29 @@ public class Account {
 
     public List<Operation> getOperations() {
         return List.copyOf(operations);
+    }
+
+    // deletes without changing a balance
+    public void removeOperationsForMonth(YearMonth month) {
+        Objects.requireNonNull(month, "Month must not be NULL");
+
+        operations.removeIf(operation ->
+            YearMonth.from(operation.getDate()).equals(month)
+        );
+    }
+
+    public List<Operation> getOperationsForMonth(YearMonth month) {
+        Objects.requireNonNull(month, "Month must not be NULL");
+
+        List<Operation> monthlyOperations = new ArrayList<>();
+
+        for(Operation operation: operations) {
+            if(YearMonth.from(operation.getDate()).equals(month)) {
+                monthlyOperations.add(operation);
+            }
+        }
+
+        return List.copyOf(monthlyOperations);
     }
 
     public String getName() { 

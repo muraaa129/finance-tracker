@@ -9,6 +9,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.sql.Types;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -257,23 +258,58 @@ public class DatabaseManager {
         }
     }
 
-    public boolean deleteOperation(int id) {
-        if(id <= 0) {
-            throw new IllegalArgumentException("ID must be positive");
+    public boolean deleteOperation(int accountId, int operationId) {
+        if(accountId <= 0) {
+            throw new IllegalArgumentException("Account ID must be positive");
+        }
+        if(operationId <= 0) {
+            throw new IllegalArgumentException("Operation ID must be positive");
         }
 
         String sql = """
                 DELETE FROM Operations
-                WHERE id = ?;
+                WHERE id = ? AND account_id = ?;
                 """;
         try(Connection conn = DriverManager.getConnection(URL);
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
             
-            pstmt.setInt(1, id);
+            pstmt.setInt(1, operationId);
+            pstmt.setInt(2, accountId);
             int deletedRows = pstmt.executeUpdate();
             return deletedRows > 0;
         } catch (SQLException e) {
             throw new RuntimeException("Failed to delete operation from database", e);
+        }
+    }
+
+    // deletes without changing a balance
+    public int deleteOperationsForMonth(int accountId, YearMonth month) {
+        if (accountId <= 0) {
+            throw new IllegalArgumentException("Invalid account ID");
+        }
+        Objects.requireNonNull(month, "Month must not be NULL");
+
+        LocalDate startDate = month.atDay(1);
+        LocalDate endDate = month.plusMonths(1).atDay(1);
+
+        String sql = """
+                DELETE FROM Operations
+                WHERE account_id = ?
+                AND date >= ?
+                AND date < ?;
+        """;
+
+        try (Connection connection = DriverManager.getConnection(URL);
+            PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setInt(1, accountId);
+            statement.setString(2, startDate.toString());
+            statement.setString(3, endDate.toString());
+
+            return statement.executeUpdate();
+
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to delete monthly operations", e);
         }
     }
 }
