@@ -51,6 +51,17 @@ public class Statistics {
 
         return Map.copyOf(expenseByCategory);
     }
+    
+    public void printExpenseByCategory(YearMonth month) {
+        Map<Category,BigDecimal> expenses = getExpenseByCategory(month);
+
+        if(expenses.isEmpty()) {
+            System.out.println("There is no Expenses for " + month);
+            return;
+        }
+
+        expenses.forEach((category, amount) -> System.out.println(category + " - " + amount));
+    }
 
     public Optional<Category> getTopExpenseByCategory(YearMonth month) {
         Objects.requireNonNull(month, "Month must not be NULL");
